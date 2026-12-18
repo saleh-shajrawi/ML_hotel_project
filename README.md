@@ -1,3 +1,12 @@
+## Authors
+
+Developed collaboratively by:
+
+- [Saleh Shajrawi](https://github.com/saleh-shajrawi)
+- [Mohammad Al Sharu](https://github.com/mohamad-alsharu)
+
+
+
 # StayWise | Hotel Booking Cancellation Prediction
 
 StayWise estimates whether a guest will cancel a hotel reservation. Enter booking details in a local web app, get a cancellation risk estimate, and compare five classifiers with a soft voting ensemble.
