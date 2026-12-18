@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StayWise • Booking insights</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f1;color:#101f38;font:16px 'Segoe UI',Arial,sans-serif}nav{background:#192e49;color:white}nav div,main{width:min(1160px,94%);margin:auto}nav div,header,.line{display:flex;align-items:center;justify-content:space-between}nav div{height:68px;gap:25px}strong{display:flex;align-items:center;gap:14px;margin-right:auto;font:bold 28px Georgia}svg{width:46px;border-right:1px solid;padding-right:12px}button,input,select{font:inherit;color:inherit}button{cursor:pointer}nav button{background:none;border:0;padding:10px 0;font:20px Georgia;border-bottom:4px solid transparent}nav button.active{border-color:#83dec6}main{text-align:center;padding-bottom:40px}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(32px,4.4vw,55px);margin:34px 0 8px}p{color:#475568;margin:8px 0 30px;line-height:1.5}main>p{font:21px Georgia}section{display:grid;grid-template-columns:1.55fr 1fr;gap:25px;align-items:start}article,form{background:white;text-align:left;border:1px solid #deddd9;padding:25px 28px;border-radius:16px;box-shadow:0 5px 14px #1728460b}h2{font-size:30px;margin:0 0 19px}header h2{margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 24px}label{font-weight:500;min-width:0}input,select,summary{display:block;width:100%;background:white;border:1px solid #b7bdc4;border-radius:7px;padding:9px 12px;margin-top:6px}input:focus,select:focus{outline:2px solid #168c84}summary{display:list-item;background:#f6f7f8;cursor:pointer;margin:18px 0}form button{width:100%;background:#005955;border:none;border-radius:9px;color:white;font-weight:bold;padding:14px;font-size:18px}form button:hover{background:#00736c}details[open]{margin-bottom:18px}aside article{text-align:center}.tag,b{background:#daf5ed;color:#04534b;padding:6px 13px;border-radius:25px;font-size:14px}#ring{width:min(222px,85%);aspect-ratio:1;margin:27px auto 0;background:conic-gradient(var(--color,#ff786b) var(--p,75%),#e8e8e8 0);border-radius:50%;display:grid;place-items:center}#ring span{background:white;width:75%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:bold 54px Georgia}h3{font-size:23px;font-weight:400;margin:12px 0 18px}b{display:inline-block;font:bold 19px Georgia;padding:9px 24px}.high{color:#a1301b;background:#ffe5d3}.medium{color:#815812;background:#fff0bd}.line{border-top:1px solid #ddd;margin-top:28px;padding-top:18px}small{display:block;margin:13px auto;line-height:1.5;color:#536176}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:14px;text-align:right;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}th{background:#eef6f4}td:last-child{color:#006760;font-weight:bold}#scores article{overflow:auto;margin-bottom:18px} [hidden]{display:none!important}
+@media(max-width:780px){section{grid-template-columns:1fr}nav div{gap:12px}nav button{font-size:15px}strong{font-size:21px}svg{display:none}form,article{padding:18px}.grid{gap:12px}label{font-size:14px}h2{font-size:25px}main>p{font-size:18px}}
+</style>
+<nav><div><strong><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M1 33H35M5 33V8H31V33M10 8V5L18 1L26 5V8M14 33V25H22V33M11 13V16M18 13V16M25 13V16M11 19V22M18 19V22M25 19V22"/></svg>StayWise</strong><button class="active">Predict</button><button>Model comparison</button></div></nav>
+<main><h1>Hotel cancellation predictor</h1><p>Estimate the chance that a guest will cancel a booking.</p>
+<section><form><h2>Booking details</h2><div class="grid"></div><details><summary>More booking details</summary><div class="grid"></div></details><button>Predict cancellation</button></form>
+<aside aria-live="polite"><article><header><h2>Prediction</h2><span class="tag">Example</span></header><div id="ring"><span>75%</span></div><h3>Cancellation probability</h3><b class="high">High risk</b><div class="line">Model <strong style="margin:0;font:600 17px Segoe UI,Arial">Soft Voting</strong></div></article><small>Illustrative result only. Run app.py with your saved model for live estimates.</small></aside></section>
+<div hidden id="scores"></div></main>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), grids=document.querySelectorAll('.grid'), live=location.protocol.startsWith('http');
+const fields=[
+['lead_time','Lead time (days)',120],['adr','Daily rate',150],['adults','Adults',2],['stays_in_week_nights','Week nights',1],
+['market_segment','Market segment','Online TA','Direct','Corporate','Offline TA/TO'],['deposit_type','Deposit type','No Deposit','Non Refund','Refundable'],
+['previous_cancellations','Previous cancellations',2],['total_of_special_requests','Special requests',0],
+['agent','Agent ID','0','9','240'],['country','Country code','PRT','GBR','FRA','JOR'],['distribution_channel','Distribution channel','TA/TO','Direct','Corporate'],['customer_type','Customer type','Transient','Contract','Group','Transient-Party'],['required_car_parking_spaces','Parking spaces',0],['previous_bookings_not_canceled','Previous bookings kept',0],['is_repeated_guest','Repeated guest','0','1']];
+function build(opts={}){
+grids.forEach(g=>g.replaceChildren());
+fields.forEach(([k,title,v,...rest],i)=>{
+let label=document.createElement('label'),numeric=typeof v==='number',el=document.createElement(numeric?'input':'select');
+label.textContent=title;el.name=k;el.required=true;
+if(numeric){el.type='number';el.min=0;el.step=k==='adr'?'0.01':1;el.value=v}
+else{for(let t of opts[k]||[v,...rest])el.add(new Option(k==='is_repeated_guest'?(t==='1'?'Yes':'No'):t,t,false,t===v))}
+label.append(el);grids[+(i>=8)].append(label)
+})}
+function show(p,tag,note){
+let level=p==null?0:p<.3?1:p<.7?2:3;
+$('#ring').style.setProperty('--p',(p||0)*100+'%');$('#ring').style.setProperty('--color',['','#128880','#e8aa38','#ff776a'][level]);
+$('#ring span').textContent=p==null?'—':+(100*p).toFixed(1)+'%';$('b').className=['','','medium','high'][level];$('b').textContent=['Awaiting prediction','Low risk','Medium risk','High risk'][level];$('.tag').textContent=tag;$('small').textContent=note}
+const help='Open app.py with Python and your saved model to calculate a new estimate.';
+build();let version=0;
+form.oninput=()=>{version++;show(null,live?'Ready':'Preview',live?'Submit the updated details.':help)};
+form.addEventListener('invalid',e=>{if(e.target.closest('details'))$('details').open=true},true);
+if(live){$('form button').disabled=true;show(null,'Loading','Loading booking options…');fetch('/options').then(r=>r.json()).then(o=>{build(o);show(null,'Ready','Enter a booking to estimate cancellation risk.');$('form button').disabled=false}).catch(()=>show(null,'Offline',help))}
+form.onsubmit=async e=>{e.preventDefault();if(!live)return show(null,'Preview',help);
+let n=++version;show(null,'Working','Calculating…');$('form button').disabled=true;
+try{let res=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))}),d=await res.json();
+if(d.error)throw Error(d.error);if(version===n)show(d.p,'Estimate','Low < 30% · Medium 30–69.99% · High ≥ 70%'+(d.changed.length?' | Training median used for '+d.changed.join(', '):''))}
+catch(err){if(version===n)show(null,'Check input',err.message)}finally{$('form button').disabled=false}};
+function table(title,note,rows){
+$('#scores').innerHTML+='<article><h2>'+title+'</h2><p>'+note+'</p><table><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>'+rows.map(([name,...vals])=>'<tr><td>'+name+'</td>'+vals.map(v=>'<td>'+v.toFixed(2)+'%</td>').join('')+'</tr>').join('')+'</table></article>'}
+table('Final test','17,446 held-out bookings · Positive class is canceled',[['MLP',82.76,69.71,66.06,67.84],['Soft Voting',83.31,75.47,58.31,65.79]]);
+table('Training comparison','3-fold stratified cross-validation · 69,783 bookings',[['Logistic Regression',79.02,66.82,47.21,55.33],['KNN',79.61,64.36,58.05,61.04],['Decision Tree',81.97,70.05,60.25,64.78],['Random Forest',80.17,79.23,37.90,51.27],['MLP',82.48,70.56,62.39,66.22]]);
+let nav=document.querySelectorAll('nav button'),title=$('h1').textContent,sub=$('main>p').textContent;
+nav.forEach((btn,i)=>btn.onclick=()=>{nav.forEach(b=>b.classList.toggle('active',b===btn));$('section').hidden=!!i;$('#scores').hidden=!i;$('h1').textContent=i?'Model comparison':title;$('main>p').textContent=i?'Saved results from the hotel booking notebook':sub});
+</script></html>
